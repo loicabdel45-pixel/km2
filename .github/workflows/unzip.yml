@@ -1,0 +1,20 @@
+name: Unzip
+on: push
+permissions:
+  contents: write
+jobs:
+  unzip:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          if [ ! -f grok-workspace.zip ]; then exit 0; fi
+          unzip -q -o grok-workspace.zip
+          rm grok-workspace.zip
+          rm -rf .vercel .grok attachments screenshots artifacts .tanstack .node_modules.lock
+          printf "node_modules\n.vercel\n.env*\ndist\n" > .gitignore
+          git config user.name "github-actions"
+          git config user.email "actions@github.com"
+          git add -A
+          git commit -m "Décompression du projet"
+          git push
